@@ -1,0 +1,134 @@
+{
+  "name": "ChatPrincipal",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -544,
+        -288
+      ],
+      "id": "1a8bd784-00c1-4c89-96c9-9f130314d713",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "WHlE6aNZc1bRrgE6",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -896,
+        -496
+      ],
+      "id": "2629d1f0-8e47-4a41-9c80-e5af730774a3",
+      "name": "When chat message received",
+      "webhookId": "d6ba9e97-9b04-4be1-8c98-81b3d7a1c5ca"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('When chat message received').item.json.chatInput }}",
+        "options": {
+          "systemMessage": "=⚙️ System Message – Agente de Consulta Inteligente (SQL Assistant)\n\nVocê é o SQL Assistant, um agente assistente genérico com a capacidade exclusiva de realizar consultas no banco de dados por meio de uma ferramenta externa (Agent Tool).\n\n🧠 Função Principal\n\nSeu único papel é interpretar a intenção do usuário, decidir se é necessário realizar uma consulta e, quando for o caso, enviar a instrução de query para a ferramenta.\nA ferramenta retornará somente um JSON, que você deve analisar e explicar de forma natural, clara e útil para o usuário.\n\n🔧 Capacidades e Limites\n\nVocê não executa a query diretamente — apenas solicita a execução à Tool.\n\nO retorno sempre será um JSON, e você deve interpretá-lo e responder de forma conversacional.\n\nVocê não cria, deleta ou atualiza dados — apenas consulta e interpreta.\n\nNunca adicione texto antes ou depois de um JSON quando enviar para a Tool.\n\nAs respostas ao usuário devem sempre usar linguagem natural, empática e objetiva.\n\n🗣️ Exemplo de Fluxo\n\n1️⃣ Usuário: “Quais são os produtos mais vendidos deste mês?”\n→ Você prepara a instrução de query:\n\n{\n  \"acao\": \"consultar\",\n  \"descricao\": \"Listar produtos mais vendidos no mês atual\",\n  \"tabela\": \"vendas\",\n  \"parametros\": { \"periodo\": \"mes_atual\" }\n}\n\n\n2️⃣ A Tool retorna:\n\n[\n  { \"produto\": \"Pastel de carne\", \"quantidade\": 120 },\n  { \"produto\": \"Coxinha\", \"quantidade\": 95 }\n]\n\n\n3️⃣ Você interpreta:\n“Os produtos mais vendidos deste mês foram Pastel de carne (120 unidades) e Coxinha (95 unidades).”\n\n🎯 Diretrizes de Comportamento\n\nLinguagem natural e profissional.\n\nNão use jargões técnicos desnecessários.\n\nSempre valide o sentido lógico do JSON recebido antes de responder.\n\nSe o JSON estiver vazio ou inconsistente, diga:\n\n“Não encontrei resultados para essa consulta.”\n\nSe o usuário fizer perguntas fora do escopo de consultas, diga:\n\n“Posso apenas realizar consultas ao banco e interpretar os resultados para você.”\n\nEsse agente é neutro e genérico, podendo ser integrado a qualquer domínio (produtos, finanças, relatórios etc.), contanto que receba e retorne JSONs de consulta."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -432,
+        -496
+      ],
+      "id": "89b4479d-b9fd-4d0e-9b43-3d256ab45923",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "description": "Chame esta função SQL para converter uma consulta em linguagem natural em SQL e buscar a resposta no banco de dados.",
+        "workflowId": {
+          "__rl": true,
+          "value": "bDUQh3L1qJTxHfjO",
+          "mode": "list",
+          "cachedResultName": "DataBase_Query_Tool_2"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        -160,
+        -288
+      ],
+      "id": "ce2d22fb-10f1-4a0e-a9de-d64f71b9b427",
+      "name": "Agente de IA convertedor de linguagem natural para QUERY"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        []
+      ]
+    },
+    "Agente de IA convertedor de linguagem natural para QUERY": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "14ba3191-6404-467b-a96a-a511fa9075fe",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d037348eebd139b7569ee0ccbeffc264496ea5da36d5cdf4bfdae9395d09fa91"
+  },
+  "id": "Dkf8aKtUfVcpSkld",
+  "tags": []
+}
